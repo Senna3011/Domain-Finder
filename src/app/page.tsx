@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   Cpu,
   SlidersHorizontal,
@@ -9,6 +10,11 @@ import {
   Layers,
   ExternalLink,
 } from "lucide-react";
+
+const LottiePlayer = dynamic(
+  () => import("@lottiefiles/react-lottie-player").then((mod) => mod.Player),
+  { ssr: false }
+);
 
 export default function LandingPage() {
   return (
@@ -95,12 +101,17 @@ export default function LandingPage() {
           border: 1px solid var(--border-card);
           border-radius: var(--r-pill);
           box-shadow: var(--shadow-card);
-          max-width: calc(100vw - 40px);
+          max-width: 820px;
+          width: max-content;
         }
         .floating-nav-center {
           display: flex;
           align-items: center;
           gap: 8px;
+        }
+        .floating-nav-link,
+        .floating-nav .btn {
+          white-space: nowrap;
         }
         .floating-nav-link {
           text-decoration: none;
@@ -146,6 +157,17 @@ export default function LandingPage() {
           color: var(--text-primary);
           background: var(--surface-subtle);
         }
+        /* Lottie containers */
+        .lottie-inline {
+          display: inline-block;
+          vertical-align: middle;
+          opacity: 0.9;
+        }
+        .lottie-sidebar {
+          position: sticky;
+          top: 100px;
+          align-self: flex-start;
+        }
         .btn {
           height: 38px;
           padding: 0 16px;
@@ -183,7 +205,7 @@ export default function LandingPage() {
           background: var(--surface);
         }
         .hero-inner {
-          max-width: 760px;
+          max-width: 1120px;
         }
         .status-pill {
           display: inline-flex;
@@ -228,6 +250,33 @@ export default function LandingPage() {
           flex-wrap: wrap;
           margin-bottom: 48px;
         }
+        /* Hero asymmetric grid */
+        .hero-headline-row {
+          display: grid;
+          grid-template-columns: 1.45fr 0.85fr;
+          gap: 48px;
+          align-items: center;
+          margin-bottom: 48px;
+        }
+        .hero-headline-content {
+          min-width: 0;
+        }
+        .hero-headline-visual {
+          display: flex;
+          justify-content: flex-end;
+          align-items: center;
+        }
+        .hero-headline-visual .lottie-inline {
+          width: 360px;
+          height: 360px;
+          max-width: 100%;
+        }
+        /* Full-width stat strip below hero */
+        .hero-stats-full {
+          margin-top: 32px;
+          padding-top: 32px;
+          border-top: 1px solid var(--border-card);
+        }
         .stat-strip {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
@@ -246,11 +295,80 @@ export default function LandingPage() {
           font-weight: 600;
           letter-spacing: -0.04em;
           color: var(--text-primary);
+          white-space: nowrap;
         }
         .stat-label {
           font-size: 13px;
           color: var(--text-secondary);
           margin-top: 4px;
+        }
+        @media (max-width: 960px) {
+          .hero-headline-row {
+            grid-template-columns: 1fr;
+            gap: 24px;
+          }
+          .hero-headline-visual {
+            order: -1;
+            justify-content: center;
+          }
+          .hero-headline-visual .lottie-inline {
+            width: 280px;
+            height: 280px;
+          }
+          .hero-inner {
+            max-width: 100%;
+          }
+        }
+        @media (max-width: 640px) {
+          .hero-headline-visual .lottie-inline {
+            width: 220px;
+            height: 220px;
+          }
+          .stat-strip {
+            grid-template-columns: 1fr;
+          }
+          .stat-item {
+            border-left: none;
+            border-top: 1px solid var(--border-card);
+          }
+          .stat-item:first-child { border-top: none; }
+        }
+          display: grid;
+          grid-template-columns: 1fr 220px;
+          gap: 40px;
+          align-items: start;
+        }
+        .hero-stats-visual {
+          display: flex;
+          justify-content: center;
+          align-items: flex-start;
+        }
+        @media (max-width: 960px) {
+          .hero-headline-row,
+          .hero-stats-row {
+            grid-template-columns: 1fr;
+            gap: 24px;
+          }
+          .hero-headline-visual,
+          .hero-stats-visual {
+            order: -1;
+            justify-content: center;
+          }
+          .hero-headline-visual .lottie-inline,
+          .hero-stats-visual .lottie-inline {
+            width: 200px !important;
+            height: 200px !important;
+          }
+          .hero-inner {
+            max-width: 100%;
+          }
+        }
+        @media (max-width: 640px) {
+          .hero-headline-visual .lottie-inline,
+          .hero-stats-visual .lottie-inline {
+            width: 160px !important;
+            height: 160px !important;
+          }
         }
         .section {
           padding: 64px 0;
@@ -536,33 +654,53 @@ export default function LandingPage() {
                 <span className="dot-green" />
                 <span>domainfinder.pesat.ai · Prototipe Zero-Budget Aktif</span>
               </div>
-              <h1>Satu pintu menemukan dan memulihkan aset domain berotoritas.</h1>
-              <p>
-                <strong>DomainFinder</strong> adalah perkakas intelijen internal ekosistem Pesat untuk menyaring <em>expired domain</em> ber-<em>backlink</em> tinggi, mengaudit riwayat <em>spam</em> via Pesat Router, serta memulihkan situs statis dari Wayback Machine secara otomatis.
-              </p>
-              <div className="hero-actions">
-                <Link href="/login" className="btn btn-primary">
-                  <Layers width={16} height={16} />
-                  Masuk ke Dashboard Kandidat
-                </Link>
-                <a href="#pipeline" className="btn btn-secondary">
-                  Pelajari Alur Sistem
-                </a>
+
+              {/* Headline + Domain Whois Animation side by side */}
+              <div className="hero-headline-row">
+                <div className="hero-headline-content">
+                  <h1>
+                    Satu pintu menemukan dan memulihkan aset domain berotoritas.
+                  </h1>
+                  <p>
+                    <strong>DomainFinder</strong> adalah perkakas intelijen internal ekosistem Pesat untuk menyaring <em>expired domain</em> ber-<em>backlink</em> tinggi, mengaudit riwayat <em>spam</em> via Pesat Router, serta memulihkan situs statis dari Wayback Machine secara otomatis.
+                  </p>
+                  <div className="hero-actions">
+                    <Link href="/login" className="btn btn-primary">
+                      <Layers width={16} height={16} />
+                      Masuk ke Dashboard Kandidat
+                    </Link>
+                    <a href="#pipeline" className="btn btn-secondary">
+                      Pelajari Alur Sistem
+                    </a>
+                  </div>
+                </div>
+                <div className="hero-headline-visual" aria-hidden="true">
+                  <LottiePlayer
+                    src="/animations/Domain Whois.json"
+                    background="transparent"
+                    speed={1}
+                    loop
+                    autoplay
+                    className="lottie-inline"
+                  />
+                </div>
               </div>
 
-              {/* 3-Column Stat Strip */}
-              <div className="stat-strip">
-                <div className="stat-item">
-                  <div className="stat-num">&lt; 10 Menit</div>
-                  <div className="stat-label">Waktu riset, audit AI, hingga paket situs siap <em>deploy</em></div>
-                </div>
-                <div className="stat-item">
-                  <div className="stat-num">$0.00</div>
-                  <div className="stat-label">Biaya validasi RDAP, Wayback CDX &amp; ekspor <code>.zip</code> lokal</div>
-                </div>
-                <div className="stat-item">
-                  <div className="stat-num">~$0.50/bln</div>
-                  <div className="stat-label">Target biaya <em>hosting</em> statis per domain di AWS S3</div>
+              {/* Full-width Stat Strip below hero */}
+              <div className="hero-stats-full">
+                <div className="stat-strip">
+                  <div className="stat-item">
+                    <div className="stat-num">&lt; 10 Menit</div>
+                    <div className="stat-label">Waktu riset, audit AI, hingga paket situs siap <em>deploy</em></div>
+                  </div>
+                  <div className="stat-item">
+                    <div className="stat-num">$0.00</div>
+                    <div className="stat-label">Biaya validasi RDAP, Wayback CDX &amp; ekspor <code>.zip</code> lokal</div>
+                  </div>
+                  <div className="stat-item">
+                    <div className="stat-num">~$0.50/bln</div>
+                    <div className="stat-label">Target biaya <em>hosting</em> statis per domain di AWS S3</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -578,66 +716,66 @@ export default function LandingPage() {
               <p>Setiap modul menggantikan pekerjaan riset manual yang tersebar di berbagai alat terpisah menjadi satu jalur terpadu.</p>
             </div>
 
-            <div className="grid-4">
-              <article className="module-card">
-                <div>
-                  <div className="card-top">
-                    <span className="step-num">01</span>
-                    <span className="route-tag">/discovery</span>
+              <div className="grid-4">
+                <article className="module-card">
+                  <div>
+                    <div className="card-top">
+                      <span className="step-num">01</span>
+                      <span className="route-tag">/discovery</span>
+                    </div>
+                    <h3>Discovery Engine</h3>
+                    <p>Impor ekspor CSV dari <code>expireddomain.net</code> atau pindai tautan keluar yang mati (<code>NXDOMAIN</code>) dari artikel otoritatif seperti Forbes.</p>
                   </div>
-                  <h3>Discovery Engine</h3>
-                  <p>Impor ekspor CSV dari <code>expireddomain.net</code> atau pindai tautan keluar yang mati (<code>NXDOMAIN</code>) dari artikel otoritatif seperti Forbes.</p>
-                </div>
-                <Link href="/login" className="card-link">
-                  <span>Jalankan Impor</span>
-                  <ArrowRight width={14} height={14} />
-                </Link>
-              </article>
+                  <Link href="/login" className="card-link">
+                    <span>Jalankan Impor</span>
+                    <ArrowRight width={14} height={14} />
+                  </Link>
+                </article>
 
-              <article className="module-card">
-                <div>
-                  <div className="card-top">
-                    <span className="step-num">02</span>
-                    <span className="route-tag">/ai-audit</span>
+                <article className="module-card">
+                  <div>
+                    <div className="card-top">
+                      <span className="step-num">02</span>
+                      <span className="route-tag">/ai-audit</span>
+                    </div>
+                    <h3>AI Quality Gate</h3>
+                    <p>Validasi status registrasi gratis via RDAP/DNS dan evaluasi sampel arsip historis menggunakan Pesat Router untuk mendeteksi jejak judi atau <em>spam</em>.</p>
                   </div>
-                  <h3>AI Quality Gate</h3>
-                  <p>Validasi status registrasi gratis via RDAP/DNS dan evaluasi sampel arsip historis menggunakan Pesat Router untuk mendeteksi jejak judi atau <em>spam</em>.</p>
-                </div>
-                <Link href="/login" className="card-link">
-                  <span>Lihat Skoring</span>
-                  <ArrowRight width={14} height={14} />
-                </Link>
-              </article>
+                  <Link href="/login" className="card-link">
+                    <span>Lihat Skoring</span>
+                    <ArrowRight width={14} height={14} />
+                  </Link>
+                </article>
 
-              <article className="module-card">
-                <div>
-                  <div className="card-top">
-                    <span className="step-num">03</span>
-                    <span className="route-tag">/restore</span>
+                <article className="module-card">
+                  <div>
+                    <div className="card-top">
+                      <span className="step-num">03</span>
+                      <span className="route-tag">/restore</span>
+                    </div>
+                    <h3>Wayback Restore</h3>
+                    <p>Unduh <em>snapshot</em> HTTP 200 terbaik, bersihkan <em>toolbar</em> arsip serta skrip pelacak lama, lalu tinjau di dalam <em>sandbox iframe</em> aman.</p>
                   </div>
-                  <h3>Wayback Restore</h3>
-                  <p>Unduh <em>snapshot</em> HTTP 200 terbaik, bersihkan <em>toolbar</em> arsip serta skrip pelacak lama, lalu tinjau di dalam <em>sandbox iframe</em> aman.</p>
-                </div>
-                <Link href="/login" className="card-link">
-                  <span>Uji Sandbox</span>
-                  <ArrowRight width={14} height={14} />
-                </Link>
-              </article>
+                  <Link href="/login" className="card-link">
+                    <span>Uji Sandbox</span>
+                    <ArrowRight width={14} height={14} />
+                  </Link>
+                </article>
 
-              <article className="module-card">
-                <div>
-                  <div className="card-top">
-                    <span className="step-num">04</span>
-                    <span className="route-tag">/portfolio</span>
+                <article className="module-card">
+                  <div>
+                    <div className="card-top">
+                      <span className="step-num">04</span>
+                      <span className="route-tag">/portfolio</span>
+                    </div>
+                    <h3>Static Deployment</h3>
+                    <p>Unduh bundel situs statis dalam format <code>.zip</code> atau publikasikan langsung ke Cloudflare Pages dan AWS S3 lengkap dengan pantauan <em>uptime</em>.</p>
                   </div>
-                  <h3>Static Deployment</h3>
-                  <p>Unduh bundel situs statis dalam format <code>.zip</code> atau publikasikan langsung ke Cloudflare Pages dan AWS S3 lengkap dengan pantauan <em>uptime</em>.</p>
-                </div>
-                <Link href="/login" className="card-link">
-                  <span>Pantau Portfolio</span>
-                  <ArrowRight width={14} height={14} />
-                </Link>
-              </article>
+                  <Link href="/login" className="card-link">
+                    <span>Pantau Portfolio</span>
+                    <ArrowRight width={14} height={14} />
+                  </Link>
+                </article>
             </div>
           </div>
         </section>
