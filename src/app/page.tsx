@@ -1,391 +1,792 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import {
-  Link as LinkIcon,
-  RefreshCw,
-  ShieldAlert,
-  Search,
+  Cpu,
+  SlidersHorizontal,
+  ShieldCheck,
+  ArrowRight,
+  Layers,
+  ExternalLink,
 } from "lucide-react";
 
-interface DomainRow {
-  id: string;
-  domain_name: string;
-  total_score: number;
-  pipeline_stage: string;
-  availability_status: string;
-  purchase_price_usd?: number;
-  source_type?: string;
-  domain_age_years?: number;
-  snapshots_count?: number;
-  referring_domains?: number;
-  clean_score?: number;
-  risk_flags?: string[];
-  ai_topic?: string;
-}
-
-const MOCK_DOMAINS: DomainRow[] = [
-  {
-    id: "1",
-    domain_name: "finledgerweekly.com",
-    total_score: 89,
-    pipeline_stage: "DISCOVERED",
-    availability_status: "AVAILABLE",
-    source_type: "csv",
-    domain_age_years: 9,
-    snapshots_count: 42,
-    referring_domains: 128,
-    clean_score: 94,
-    risk_flags: [],
-    ai_topic: "Finance",
-  },
-  {
-    id: "2",
-    domain_name: "techstartup.io",
-    total_score: 72,
-    pipeline_stage: "SHORTLISTED",
-    availability_status: "AVAILABLE",
-    purchase_price_usd: 12,
-    source_type: "csv",
-    domain_age_years: 4,
-    snapshots_count: 18,
-    referring_domains: 56,
-    clean_score: 88,
-    risk_flags: [],
-    ai_topic: "Technology",
-  },
-  {
-    id: "3",
-    domain_name: "healthhub.org",
-    total_score: 91,
-    pipeline_stage: "APPROVED",
-    availability_status: "AVAILABLE",
-    source_type: "manual",
-    domain_age_years: 12,
-    snapshots_count: 67,
-    referring_domains: 203,
-    clean_score: 91,
-    risk_flags: [],
-    ai_topic: "Health",
-  },
-  {
-    id: "4",
-    domain_name: "casinonight.net",
-    total_score: 0,
-    pipeline_stage: "FLAGGED",
-    availability_status: "FLAGGED",
-    source_type: "csv",
-    domain_age_years: 6,
-    snapshots_count: 24,
-    referring_domains: 89,
-    clean_score: 12,
-    risk_flags: ["GAMBLING"],
-    ai_topic: "Gambling",
-  },
-  {
-    id: "5",
-    domain_name: "traveldeals.co",
-    total_score: 78,
-    pipeline_stage: "PURCHASED",
-    availability_status: "PURCHASED",
-    purchase_price_usd: 10,
-    source_type: "csv",
-    domain_age_years: 5,
-    snapshots_count: 31,
-    referring_domains: 71,
-    clean_score: 85,
-    risk_flags: [],
-    ai_topic: "Travel",
-  },
-  {
-    id: "6",
-    domain_name: "cryptobuzz.ai",
-    total_score: 83,
-    pipeline_stage: "SHORTLISTED",
-    availability_status: "AVAILABLE",
-    source_type: "scraper",
-    domain_age_years: 3,
-    snapshots_count: 15,
-    referring_domains: 44,
-    clean_score: 79,
-    risk_flags: [],
-    ai_topic: "Crypto",
-  },
-  {
-    id: "7",
-    domain_name: "gourmetrecipes.me",
-    total_score: 55,
-    pipeline_stage: "DISCOVERED",
-    availability_status: "AVAILABLE",
-    source_type: "csv",
-    domain_age_years: 2,
-    snapshots_count: 8,
-    referring_domains: 12,
-    clean_score: 66,
-    risk_flags: [],
-    ai_topic: "Food",
-  },
-  {
-    id: "8",
-    domain_name: "startuplab.dev",
-    total_score: 87,
-    pipeline_stage: "APPROVED",
-    availability_status: "AVAILABLE",
-    source_type: "manual",
-    domain_age_years: 7,
-    snapshots_count: 39,
-    referring_domains: 95,
-    clean_score: 82,
-    risk_flags: [],
-    ai_topic: "Technology",
-  },
-  {
-    id: "9",
-    domain_name: "fitnesspro.app",
-    total_score: 71,
-    pipeline_stage: "SHORTLISTED",
-    availability_status: "AVAILABLE",
-    source_type: "csv",
-    domain_age_years: 4,
-    snapshots_count: 22,
-    referring_domains: 38,
-    clean_score: 74,
-    risk_flags: [],
-    ai_topic: "Fitness",
-  },
-];
-
-const FILTER_PILLS = [
-  { key: "all", label: "All Candidates" },
-  { key: "shortlist", label: "Shortlist >= 75" },
-  { key: "flagged", label: "Flagged / Spam" },
-];
-
-function StatusDot({ status }: { status: string }) {
-  const variants: Record<string, string> = {
-    AVAILABLE: "#16A34A",
-    PURCHASED: "#141414",
-    FLAGGED: "#DC2626",
-    UNKNOWN: "#D97706",
-  };
+export default function LandingPage() {
   return (
-    <span
-      className="inline-block w-[15px] h-[15px] rounded-full border border-white/60"
-      style={{ backgroundColor: variants[status] || variants.UNKNOWN }}
-    />
-  );
-}
+    <div className="min-h-screen bg-[#F4F4F4] text-[#141414] font-sans antialiased">
+      <style jsx global>{`
+        @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600&family=Poppins:wght@500;600&display=swap');
+        :root {
+          --bg-canvas: #F4F4F4;
+          --surface: #FFFFFF;
+          --surface-muted: #E5E7EB;
+          --surface-subtle: #F9FAFB;
+          --text-primary: #141414;
+          --text-tertiary: #242424;
+          --text-secondary: #737373;
+          --border-hairline: #767676;
+          --border-card: #E5E7EB;
+          --shadow-card: rgba(36, 36, 36, 0.08) 0px 1px 4px -2px, rgba(36, 36, 36, 0.04) 0px 4px 8px 0px;
+          --status-green: #16A34A;
+          --status-green-bg: #DCFCE7;
+          --accent-focus: #3C81F5;
+          --r-tag: 4px;
+          --r-control: 8px;
+          --r-card: 12px;
+          --r-pill: 100px;
+          --font-display: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+          --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+          --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+          margin: 0;
+          background: var(--bg-canvas);
+          color: var(--text-primary);
+          font-family: var(--font-body);
+          font-size: 14.5px;
+          line-height: 1.55;
+          -webkit-font-smoothing: antialiased;
+        }
+        .page-frame {
+          margin: 14px;
+          border: 1px solid var(--text-primary);
+          background: var(--bg-canvas);
+          position: relative;
+          min-height: calc(100vh - 28px);
+        }
+        .crosshair {
+          position: absolute;
+          width: 14px;
+          height: 14px;
+          color: var(--text-primary);
+          opacity: 0.65;
+          pointer-events: none;
+          z-index: 20;
+        }
+        .crosshair.tl { top: -7px; left: -7px; }
+        .crosshair.tr { top: -7px; right: -7px; }
+        .crosshair.bl { bottom: -7px; left: -7px; }
+        .crosshair.br { bottom: -7px; right: -7px; }
+        .topbar {
+          height: 64px;
+          background: var(--surface);
+          border-bottom: 1px solid var(--border-hairline);
+          padding: 0 32px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          position: sticky;
+          top: 0;
+          z-index: 30;
+        }
+        .floating-nav {
+          position: fixed;
+          top: 20px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 100;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 24px;
+          padding: 8px 20px;
+          background: var(--surface);
+          border: 1px solid var(--border-card);
+          border-radius: var(--r-pill);
+          box-shadow: var(--shadow-card);
+          max-width: calc(100vw - 40px);
+        }
+        .floating-nav-center {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        .floating-nav-link {
+          text-decoration: none;
+          color: var(--text-secondary);
+          font-size: 13px;
+          font-weight: 500;
+          padding: 8px 16px;
+          border-radius: var(--r-control);
+          transition: all 0.15s ease;
+        }
+        .floating-nav-link:hover {
+          color: var(--text-primary);
+          background: var(--surface-subtle);
+        }
+        .brand-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 11px;
+          text-decoration: none;
+          color: var(--text-primary);
+        }
+        .brand-wordmark {
+          font-family: var(--font-display);
+          font-weight: 600;
+          font-size: 18px;
+          letter-spacing: -0.4px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .brand-sub {
+          font-family: var(--font-mono);
+          font-size: 10.5px;
+          font-weight: 500;
+          padding: 2px 6px;
+          border-radius: var(--r-tag);
+          background: var(--bg-canvas);
+          border: 1px solid var(--border-card);
+          color: var(--text-secondary);
+          letter-spacing: 0.03em;
+        }
+        .floating-nav-link:hover {
+          color: var(--text-primary);
+          background: var(--surface-subtle);
+        }
+        .btn {
+          height: 38px;
+          padding: 0 16px;
+          border-radius: var(--r-control);
+          font-family: var(--font-body);
+          font-size: 13.5px;
+          font-weight: 500;
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          cursor: pointer;
+          border: 1px solid transparent;
+          transition: all 0.15s ease-out;
+        }
+        .btn-primary {
+          background: var(--text-primary);
+          color: #FFFFFF;
+        }
+        .btn-primary:hover { background: #000000; }
+        .btn-secondary {
+          background: var(--surface);
+          color: var(--text-primary);
+          border-color: var(--border-hairline);
+        }
+        .btn-secondary:hover { box-shadow: var(--shadow-card); }
+        .container {
+          max-width: 1120px;
+          margin: 0 auto;
+          padding: 0 24px;
+        }
+        .hero {
+          padding: 120px 0 56px;
+          border-bottom: 1px solid var(--border-card);
+          background: var(--surface);
+        }
+        .hero-inner {
+          max-width: 760px;
+        }
+        .status-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          height: 28px;
+          padding: 0 12px;
+          border-radius: var(--r-pill);
+          background: var(--surface-subtle);
+          border: 1px solid var(--border-card);
+          font-family: var(--font-mono);
+          font-size: 11.5px;
+          color: var(--text-tertiary);
+          margin-bottom: 20px;
+        }
+        .dot-green {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: var(--status-green);
+        }
+        .hero h1 {
+          font-family: var(--font-display);
+          font-weight: 600;
+          font-size: clamp(32px, 4.5vw, 46px);
+          line-height: 1.15;
+          letter-spacing: -0.03em;
+          margin: 0 0 18px;
+          color: var(--text-primary);
+        }
+        .hero p {
+          font-size: 16px;
+          color: var(--text-secondary);
+          line-height: 1.6;
+          margin: 0 0 28px;
+          max-width: 640px;
+        }
+        .hero-actions {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          flex-wrap: wrap;
+          margin-bottom: 48px;
+        }
+        .stat-strip {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          border: 1px solid var(--border-card);
+          border-radius: var(--r-card);
+          background: var(--surface-subtle);
+        }
+        .stat-item {
+          padding: 20px 24px;
+          border-left: 1px solid var(--border-card);
+        }
+        .stat-item:first-child { border-left: none; }
+        .stat-num {
+          font-family: var(--font-mono);
+          font-size: 26px;
+          font-weight: 600;
+          letter-spacing: -0.04em;
+          color: var(--text-primary);
+        }
+        .stat-label {
+          font-size: 13px;
+          color: var(--text-secondary);
+          margin-top: 4px;
+        }
+        .section {
+          padding: 64px 0;
+          border-bottom: 1px solid var(--border-card);
+        }
+        .section-head {
+          margin-bottom: 36px;
+          max-width: 640px;
+        }
+        .eyebrow {
+          font-family: var(--font-mono);
+          font-size: 11.5px;
+          font-weight: 500;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: var(--text-secondary);
+          margin-bottom: 8px;
+          display: block;
+        }
+        .section-head h2 {
+          font-family: var(--font-display);
+          font-size: 26px;
+          font-weight: 600;
+          letter-spacing: -0.025em;
+          line-height: 1.25;
+          margin: 0 0 10px;
+        }
+        .section-head p {
+          font-size: 14.5px;
+          color: var(--text-secondary);
+          margin: 0;
+        }
+        .grid-4 {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 16px;
+        }
+        .module-card {
+          background: var(--surface);
+          border: 1px solid var(--border-card);
+          border-radius: var(--r-card);
+          padding: 22px;
+          box-shadow: var(--shadow-card);
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+        }
+        .card-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 16px;
+        }
+        .step-num {
+          font-family: var(--font-mono);
+          font-size: 11.5px;
+          font-weight: 600;
+          padding: 3px 8px;
+          border-radius: var(--r-tag);
+          background: var(--surface-muted);
+          color: var(--text-primary);
+        }
+        .route-tag {
+          font-family: var(--font-mono);
+          font-size: 11px;
+          color: var(--text-secondary);
+        }
+        .module-card h3 {
+          font-family: var(--font-display);
+          font-size: 16px;
+          font-weight: 600;
+          margin: 0 0 8px;
+        }
+        .module-card p {
+          font-size: 13px;
+          color: var(--text-secondary);
+          margin: 0 0 18px;
+          line-height: 1.5;
+        }
+        .card-link {
+          font-family: var(--font-mono);
+          font-size: 12px;
+          font-weight: 500;
+          color: var(--text-primary);
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding-top: 12px;
+          border-top: 1px solid var(--border-card);
+        }
+        .card-link:hover { text-decoration: underline; }
+        .grid-3 {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 16px;
+        }
+        .sample-card {
+          background: var(--surface);
+          border: 1px solid var(--border-card);
+          border-radius: var(--r-card);
+          padding: 20px;
+          box-shadow: var(--shadow-card);
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        .sample-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+        .domain-mono {
+          font-family: var(--font-mono);
+          font-weight: 600;
+          font-size: 14px;
+          color: var(--text-primary);
+        }
+        .badge-avail {
+          font-family: var(--font-mono);
+          font-size: 10.5px;
+          font-weight: 500;
+          padding: 2px 7px;
+          border-radius: var(--r-tag);
+          background: var(--status-green-bg);
+          color: var(--status-green);
+        }
+        .sample-meta {
+          font-family: var(--font-mono);
+          font-size: 11.5px;
+          color: var(--text-secondary);
+          background: var(--surface-subtle);
+          padding: 8px 10px;
+          border-radius: var(--r-control);
+          border: 1px solid var(--border-card);
+        }
+        .value-card {
+          background: var(--surface);
+          border: 1px solid var(--border-card);
+          border-radius: var(--r-card);
+          padding: 24px;
+        }
+        .icon-tile {
+          width: 34px;
+          height: 34px;
+          border-radius: var(--r-control);
+          border: 1px solid var(--border-card);
+          background: var(--surface-subtle);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 14px;
+        }
+        .value-card h3 {
+          font-family: var(--font-display);
+          font-size: 15.5px;
+          font-weight: 600;
+          margin: 0 0 8px;
+        }
+        .value-card p {
+          font-size: 13.5px;
+          color: var(--text-secondary);
+          margin: 0;
+        }
+        .cta-box {
+          background: var(--surface);
+          border: 1px solid var(--text-primary);
+          border-radius: var(--r-card);
+          padding: 40px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 24px;
+          flex-wrap: wrap;
+        }
+        .cta-box h2 {
+          font-family: var(--font-display);
+          font-size: 24px;
+          font-weight: 600;
+          letter-spacing: -0.02em;
+          margin: 0 0 6px;
+        }
+        .cta-box p {
+          font-size: 14px;
+          color: var(--text-secondary);
+          margin: 0;
+        }
+        .footer {
+          background: var(--surface);
+          padding: 48px 0 32px;
+        }
+        .footer-grid {
+          display: grid;
+          grid-template-columns: 2fr 1fr 1fr;
+          gap: 32px;
+          padding-bottom: 32px;
+          border-bottom: 1px solid var(--border-card);
+        }
+        .footer h4 {
+          font-family: var(--font-mono);
+          font-size: 11.5px;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: var(--text-secondary);
+          margin: 0 0 12px;
+        }
+        .footer ul {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+        .footer a {
+          text-decoration: none;
+          color: var(--text-tertiary);
+          font-size: 13.5px;
+        }
+        .footer a:hover { color: var(--text-primary); text-decoration: underline; }
+        .footer-bottom {
+          padding-top: 20px;
+          display: flex;
+          justify-content: space-between;
+          font-family: var(--font-mono);
+          font-size: 12px;
+          color: var(--text-secondary);
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+        @media (max-width: 960px) {
+          .grid-4 { grid-template-columns: repeat(2, 1fr); }
+          .grid-3, .stat-strip, .footer-grid { grid-template-columns: 1fr; }
+          .stat-item { border-left: none; border-top: 1px solid var(--border-card); }
+          .stat-item:first-child { border-top: none; }
+          .nav-links { display: none; }
+          .topbar { padding: 0 18px; }
+        }
+      `}</style>
 
-function StatusBadge({ status }: { status: string }) {
-  const variants: Record<string, { bg: string; fg: string }> = {
-    AVAILABLE: { bg: "#DCFCE7", fg: "#16A34A" },
-    PURCHASED: { bg: "#F4F4F4", fg: "#141414" },
-    FLAGGED: { bg: "#FEE2E2", fg: "#DC2626" },
-    UNKNOWN: { bg: "#FEF3C7", fg: "#D97706" },
-  };
-  const v = variants[status] || variants.UNKNOWN;
-  return (
-    <span
-      className="inline-flex items-center px-2 py-0.5 rounded-[4px] text-[10px] font-mono font-medium uppercase tracking-tight"
-      style={{ backgroundColor: v.bg, color: v.fg }}
-    >
-      {status}
-    </span>
-  );
-}
+      <div className="page-frame">
+        {/* Architectural Corner Crosshairs */}
+        <span className="crosshair tl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5v14"/></svg></span>
+        <span className="crosshair tr"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5v14"/></svg></span>
+        <span className="crosshair bl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5v14"/></svg></span>
+        <span className="crosshair br"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5v14"/></svg></span>
 
-export default function Dashboard() {
-  const [activeFilter, setActiveFilter] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
+        {/* Floating Pill Nav */}
+        <nav className="floating-nav" aria-label="Navigasi Landing">
+          <Link href="/" className="brand-link" aria-label="DomainFinder Beranda">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="1" y="1" width="26" height="26" rx="6" fill="#FFFFFF" stroke="#141414" strokeWidth="1.75"/>
+              <path d="M5 8V5H8" stroke="#141414" strokeWidth="1.25" strokeLinecap="square"/>
+              <path d="M23 20V23H20" stroke="#141414" strokeWidth="1.25" strokeLinecap="square"/>
+              <path d="M10 8.5H14.5C17.5376 8.5 20 10.9624 20 14C20 17.0376 17.5376 19.5 14.5 19.5H10" stroke="#141414" strokeWidth="2" strokeLinecap="square"/>
+              <path d="M10 8.5V12" stroke="#141414" strokeWidth="2" strokeLinecap="square"/>
+              <path d="M10 16V19.5" stroke="#141414" strokeWidth="2" strokeLinecap="square"/>
+              <circle cx="14.25" cy="14" r="2" fill="#16A34A"/>
+            </svg>
+            <span className="brand-wordmark">
+              DomainFinder
+              <span className="brand-sub">PESAT.AI</span>
+            </span>
+          </Link>
 
-  const filteredDomains = MOCK_DOMAINS.filter((d) => {
-    if (searchQuery && !d.domain_name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
-    if (activeFilter === "shortlist") return d.total_score >= 75 && !d.risk_flags?.length;
-    if (activeFilter === "flagged") return d.risk_flags && d.risk_flags.length > 0;
-    return true;
-  });
-
-  const stats = {
-    discovered: MOCK_DOMAINS.length,
-    available: MOCK_DOMAINS.filter((d) => d.availability_status === "AVAILABLE").length,
-    shortlisted: MOCK_DOMAINS.filter((d) => d.pipeline_stage === "SHORTLISTED").length,
-    restored: MOCK_DOMAINS.filter((d) => d.pipeline_stage === "PURCHASED").length,
-    hosting: "$45.00",
-  };
-
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-[32px] font-[783] tracking-[-0.042em] text-[#141414]">
-            Candidates
-          </h1>
-          <p className="text-[13px] text-[#737373] mt-1">
-            Validasi, AI Audit & Approval kandidat domain
-          </p>
-        </div>
-      </div>
-
-      {/* 5-Column Stat Numeral Strip */}
-      <div className="grid grid-cols-5 border border-[#E5E7EB] rounded-[12px] bg-white shadow-[0_1px_4px_-2px_rgba(36,36,36,0.08),0_4px_8px_0px_rgba(36,36,36,0.04)]">
-        <div className="p-4 border-r border-[#E5E7EB]">
-          <div className="text-[11px] font-mono font-medium text-[#737373] uppercase tracking-wider">Discovered</div>
-          <div className="text-[26px] font-mono font-semibold text-[#141414] tracking-[-0.04em] leading-[1.1]">{stats.discovered}</div>
-        </div>
-        <div className="p-4 border-r border-[#E5E7EB]">
-          <div className="text-[11px] font-mono font-medium text-[#737373] uppercase tracking-wider">Available (RDAP)</div>
-          <div className="text-[26px] font-mono font-semibold text-[#16A34A] tracking-[-0.04em] leading-[1.1]">{stats.available}</div>
-        </div>
-        <div className="p-4 border-r border-[#E5E7EB]">
-          <div className="text-[11px] font-mono font-medium text-[#737373] uppercase tracking-wider">Shortlisted</div>
-          <div className="text-[26px] font-mono font-semibold text-[#141414] tracking-[-0.04em] leading-[1.1]">{stats.shortlisted}</div>
-        </div>
-        <div className="p-4 border-r border-[#E5E7EB]">
-          <div className="text-[11px] font-mono font-medium text-[#737373] uppercase tracking-wider">Restored &amp; Live</div>
-          <div className="text-[26px] font-mono font-semibold text-[#141414] tracking-[-0.04em] leading-[1.1]">{stats.restored}</div>
-        </div>
-        <div className="p-4">
-          <div className="text-[11px] font-mono font-medium text-[#737373] uppercase tracking-wider">Est. Hosting / Mo</div>
-          <div className="text-[26px] font-mono font-semibold text-[#141414] tracking-[-0.04em] leading-[1.1]">{stats.hosting}</div>
-        </div>
-      </div>
-
-      {/* Toolbar: Filter Pills + Search + Actions */}
-      <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-        {/* Filter Pills */}
-        <div className="flex gap-2">
-          {FILTER_PILLS.map((pill) => {
-            const isActive = activeFilter === pill.key;
-            return (
-              <button
-                key={pill.key}
-                onClick={() => setActiveFilter(pill.key)}
-                className={`whitespace-nowrap px-4 py-1.5 rounded-full text-[12.5px] font-medium transition-colors ${
-                  isActive
-                    ? "bg-[#141414] text-white"
-                    : "border border-[#E5E7EB] text-[#737373] hover:bg-[#f2f2f2]"
-                }`}
-              >
-                {pill.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex-1" />
-
-        {/* Search */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#737373]" strokeWidth={1.5} />
-          <input
-            type="text"
-            placeholder="Cari domain..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-[240px] pl-9 pr-3 py-1.5 rounded-[8px] border border-[#E5E7EB] bg-[#F9FAFB] text-[13px] font-mono text-[#141414] placeholder:text-[#737373] focus:outline-none focus:ring-2 focus:ring-[#3C81F5]"
-          />
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2">
-          <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#E5E7EB] text-[12.5px] font-medium text-[#141414] hover:bg-[#f2f2f2] transition-colors">
-            <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.5} />
-            Batch RDAP Check
-          </button>
-          <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[#141414] text-white text-[12.5px] font-medium hover:bg-[#2e2e2e] transition-colors">
-            <ShieldAlert className="w-3.5 h-3.5" strokeWidth={1.5} />
-            Run AI Audit
-          </button>
-        </div>
-      </div>
-
-      {/* Candidate Row Cards */}
-      <div className="space-y-3">
-        {filteredDomains.length === 0 ? (
-          <div className="text-center py-20 text-[#737373]">
-            Tidak ada domain ditemukan untuk filter ini.
+          <div className="floating-nav-center">
+            <a href="#pipeline" className="floating-nav-link">Pipeline</a>
+            <a href="#kandidat" className="floating-nav-link">Sampel Audit</a>
+            <a href="#keunggulan" className="floating-nav-link">Arsitektur</a>
           </div>
-        ) : (
-          filteredDomains.map((domain) => {
-            const isFlagged = domain.risk_flags && domain.risk_flags.length > 0;
-            return (
-              <div
-                key={domain.id}
-                className={`flex items-center justify-between border border-[#E5E7EB] rounded-[8px] bg-white p-4 shadow-[0_1px_4px_-2px_rgba(36,36,36,0.08)] hover:shadow-[0_4px_8px_0px_rgba(36,36,36,0.04)] transition-shadow cursor-pointer ${
-                  isFlagged ? "opacity-60" : ""
-                }`}
-              >
-                {/* Kiri: Status + Nama Domain */}
-                <div className="flex items-center gap-3">
-                  <StatusDot status={domain.availability_status} />
-                  <div>
-                    <div
-                      className={`font-mono text-[13.5px] font-semibold text-[#141414] ${
-                        isFlagged ? "line-through" : ""
-                      }`}
-                    >
-                      {domain.domain_name}
-                    </div>
-                    <div className="flex items-center gap-1.5 mt-0.5">
-                      <StatusBadge status={domain.availability_status} />
-                      {domain.purchase_price_usd !== undefined && (
-                        <span className="text-[10px] font-mono text-[#737373]">
-                          ${domain.purchase_price_usd}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
 
-                {/* Tengah: Skor + Meta */}
-                <div className="flex-1 flex items-center gap-4 px-4">
-                  <div className="flex flex-col items-center gap-1 w-[80px]">
-                    <div className="text-[10px] font-mono text-[#737373]">SCORE</div>
-                    <div
-                      className={`text-[18px] font-mono font-semibold ${
-                        isFlagged ? "text-[#DC2626]" : "text-[#141414]"
-                      }`}
-                    >
-                      {domain.total_score}
-                    </div>
-                    <div className="w-full bg-[#E5E7EB] h-[6px] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[#38c6ec] rounded-full"
-                        style={{ width: `${domain.total_score}%` }}
-                      />
-                    </div>
-                  </div>
-                  <div className="text-[13px] font-mono text-[#737373] hidden md:block">
-                    {domain.ai_topic} · {domain.domain_age_years}thn · {domain.snapshots_count} snapshots
-                  </div>
-                  <div className="flex-1" />
-                  <div className="flex items-center gap-2">
-                    <button className="p-1.5 text-[#737373] hover:text-[#141414] transition-colors" title="Inspect">
-                      <LinkIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
-                    </button>
-                    {isFlagged ? (
-                      <button
-                        className="px-2.5 py-1 rounded-[4px] text-[10px] font-medium text-[#DC2626] bg-[#FEE2E2] border border-[#DC2626]/20"
-                        disabled
-                      >
-                        Disqualified
-                      </button>
-                    ) : domain.pipeline_stage === "APPROVED" ? (
-                      <button className="px-2.5 py-1 rounded-[4px] text-[10px] font-medium text-[#16A34A] bg-[#DCFCE7] border border-[#16A34A]/20">
-                        Approved
-                      </button>
-                    ) : (
-                      <button className="px-3 py-1 rounded-[8px] bg-[#141414] text-white text-[12px] font-medium hover:bg-[#2e2e2e] transition-colors">
-                        Approve
-                      </button>
-                    )}
-                  </div>
+          <Link href="/login" className="btn btn-primary">
+            Masuk ke Dashboard
+            <ArrowRight width={15} height={15} />
+          </Link>
+        </nav>
+
+        {/* Hero Section */}
+        <section className="hero">
+          <div className="container">
+            <div className="hero-inner">
+              <div className="status-pill">
+                <span className="dot-green" />
+                <span>domainfinder.pesat.ai · Prototipe Zero-Budget Aktif</span>
+              </div>
+              <h1>Satu pintu menemukan dan memulihkan aset domain berotoritas.</h1>
+              <p>
+                <strong>DomainFinder</strong> adalah perkakas intelijen internal ekosistem Pesat untuk menyaring <em>expired domain</em> ber-<em>backlink</em> tinggi, mengaudit riwayat <em>spam</em> via Pesat Router, serta memulihkan situs statis dari Wayback Machine secara otomatis.
+              </p>
+              <div className="hero-actions">
+                <Link href="/login" className="btn btn-primary">
+                  <Layers width={16} height={16} />
+                  Masuk ke Dashboard Kandidat
+                </Link>
+                <a href="#pipeline" className="btn btn-secondary">
+                  Pelajari Alur Sistem
+                </a>
+              </div>
+
+              {/* 3-Column Stat Strip */}
+              <div className="stat-strip">
+                <div className="stat-item">
+                  <div className="stat-num">&lt; 10 Menit</div>
+                  <div className="stat-label">Waktu riset, audit AI, hingga paket situs siap <em>deploy</em></div>
+                </div>
+                <div className="stat-item">
+                  <div className="stat-num">$0.00</div>
+                  <div className="stat-label">Biaya validasi RDAP, Wayback CDX &amp; ekspor <code>.zip</code> lokal</div>
+                </div>
+                <div className="stat-item">
+                  <div className="stat-num">~$0.50/bln</div>
+                  <div className="stat-label">Target biaya <em>hosting</em> statis per domain di AWS S3</div>
                 </div>
               </div>
-            );
-          })
-        )}
+            </div>
+          </div>
+        </section>
+
+        {/* Section 1: Pipeline Utama (4 Modules) */}
+        <section id="pipeline" className="section">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">Alur End-to-End</span>
+              <h2>Empat tahap, satu alur kerja terukur.</h2>
+              <p>Setiap modul menggantikan pekerjaan riset manual yang tersebar di berbagai alat terpisah menjadi satu jalur terpadu.</p>
+            </div>
+
+            <div className="grid-4">
+              <article className="module-card">
+                <div>
+                  <div className="card-top">
+                    <span className="step-num">01</span>
+                    <span className="route-tag">/discovery</span>
+                  </div>
+                  <h3>Discovery Engine</h3>
+                  <p>Impor ekspor CSV dari <code>expireddomain.net</code> atau pindai tautan keluar yang mati (<code>NXDOMAIN</code>) dari artikel otoritatif seperti Forbes.</p>
+                </div>
+                <Link href="/login" className="card-link">
+                  <span>Jalankan Impor</span>
+                  <ArrowRight width={14} height={14} />
+                </Link>
+              </article>
+
+              <article className="module-card">
+                <div>
+                  <div className="card-top">
+                    <span className="step-num">02</span>
+                    <span className="route-tag">/ai-audit</span>
+                  </div>
+                  <h3>AI Quality Gate</h3>
+                  <p>Validasi status registrasi gratis via RDAP/DNS dan evaluasi sampel arsip historis menggunakan Pesat Router untuk mendeteksi jejak judi atau <em>spam</em>.</p>
+                </div>
+                <Link href="/login" className="card-link">
+                  <span>Lihat Skoring</span>
+                  <ArrowRight width={14} height={14} />
+                </Link>
+              </article>
+
+              <article className="module-card">
+                <div>
+                  <div className="card-top">
+                    <span className="step-num">03</span>
+                    <span className="route-tag">/restore</span>
+                  </div>
+                  <h3>Wayback Restore</h3>
+                  <p>Unduh <em>snapshot</em> HTTP 200 terbaik, bersihkan <em>toolbar</em> arsip serta skrip pelacak lama, lalu tinjau di dalam <em>sandbox iframe</em> aman.</p>
+                </div>
+                <Link href="/login" className="card-link">
+                  <span>Uji Sandbox</span>
+                  <ArrowRight width={14} height={14} />
+                </Link>
+              </article>
+
+              <article className="module-card">
+                <div>
+                  <div className="card-top">
+                    <span className="step-num">04</span>
+                    <span className="route-tag">/portfolio</span>
+                  </div>
+                  <h3>Static Deployment</h3>
+                  <p>Unduh bundel situs statis dalam format <code>.zip</code> atau publikasikan langsung ke Cloudflare Pages dan AWS S3 lengkap dengan pantauan <em>uptime</em>.</p>
+                </div>
+                <Link href="/login" className="card-link">
+                  <span>Pantau Portfolio</span>
+                  <ArrowRight width={14} height={14} />
+                </Link>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 2: Sampel Kandidat Tervalidasi */}
+        <section id="kandidat" className="section">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">Dari Antrean Evaluasi</span>
+              <h2>Contoh kandidat yang sudah diaudit.</h2>
+              <p>Cuplikan hasil penyaringan nyata dari modul Discovery &amp; AI Quality Gate lengkap dengan rincian skor berbobot.</p>
+            </div>
+
+            <div className="grid-3">
+              <div className="sample-card">
+                <div className="sample-head">
+                  <span className="domain-mono">finledgerweekly.com</span>
+                  <span className="badge-avail">AVAILABLE</span>
+                </div>
+                <div className="sample-meta">
+                  Score: <strong>91/100</strong> · Umur: 8 thn · 142 Backlinks<br />
+                  Sumber: <code>forbes.com/sites/investing/...</code>
+                </div>
+                <p style={{ fontSize: "13px", color: "var(--text-secondary)", margin: 0 }}>
+                  Konsisten sebagai jurnal edukasi keuangan pribadi (2016–2023) dengan 38 <em>snapshot</em> bersih tanpa riwayat <em>redirect</em>.
+                </p>
+              </div>
+
+              <div className="sample-card">
+                <div className="sample-head">
+                  <span className="domain-mono">cloudstacknotes.io</span>
+                  <span className="badge-avail">AVAILABLE</span>
+                </div>
+                <div className="sample-meta">
+                  Score: <strong>84/100</strong> · Umur: 6 thn · 89 Backlinks<br />
+                  Sumber: <code>expireddomain.net (CSV)</code>
+                </div>
+                <p style={{ fontSize: "13px", color: "var(--text-secondary)", margin: 0 }}>
+                  Dokumentasi teknis infrastruktur <em>open-source</em> dengan struktur tautan internal utuh dan siap dipulihkan.
+                </p>
+              </div>
+
+              <div className="sample-card">
+                <div className="sample-head">
+                  <span className="domain-mono">greenkitchenlab.org</span>
+                  <span className="badge-avail">AVAILABLE</span>
+                </div>
+                <div className="sample-meta">
+                  Score: <strong>68/100</strong> · Umur: 4 thn · 31 Backlinks<br />
+                  Sumber: <code>expireddomain.net (CSV)</code>
+                </div>
+                <p style={{ fontSize: "13px", color: "var(--text-secondary)", margin: 0 }}>
+                  Arsip blog nutrisi dan resep sehat valid dengan 15 <em>snapshot</em> HTML statis yang ringan dan bersih dari pelacak.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 3: Kenapa DomainFinder */}
+        <section id="keunggulan" className="section">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">Prinsip Rekayasa</span>
+              <h2>Dibangun untuk akurasi, bukan sekadar tampilan.</h2>
+              <p>Dirancang khusus agar hemat biaya operasional, transparan secara metrik, dan aman dari jejak digital masa lalu.</p>
+            </div>
+
+            <div className="grid-3">
+              <div className="value-card">
+                <div className="icon-tile"><Cpu width={18} height={18} color="#141414" /></div>
+                <h3>Protokol Terbuka &amp; Hemat Biaya</h3>
+                <p>Memanfaatkan RDAP publik, DNS-over-HTTPS, dan Wayback CDX API tanpa biaya langganan API pihak ketiga yang mahal.</p>
+              </div>
+
+              <div className="value-card">
+                <div className="icon-tile"><SlidersHorizontal width={18} height={18} color="#141414" /></div>
+                <h3>Skoring Terbobot &amp; Audit Log</h3>
+                <p>Bobot penilaian (Backlink 35%, Kebersihan 25%, Arsip 20%, Umur 15%, Biaya 5%) dapat dikalibrasi Admin dengan catatan alasan AI.</p>
+              </div>
+
+              <div className="value-card">
+                <div className="icon-tile"><ShieldCheck width={18} height={18} color="#141414" /></div>
+                <h3>Sanitasi HTML &amp; Sandbox Aman</h3>
+                <p>Otomatis membuang kode pelacak pemilik lama (Analytics, Pixel, AdSense) dan mengisolasi pratinjau di dalam <code>iframe sandbox</code>.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Bottom CTA Banner */}
+        <section className="section" style={{ borderBottom: "none" }}>
+          <div className="container">
+            <div className="cta-box">
+              <div>
+                <h2>Siap mengevaluasi kandidat domain berikutnya?</h2>
+                <p>Unggah daftar domain dari CSV atau jalankan pemindaian tautan mati langsung dari antarmuka kerja.</p>
+              </div>
+              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                <Link href="/login" className="btn btn-primary">
+                  Buka Workbench Aplikasi
+                  <ArrowRight width={15} height={15} />
+                </Link>
+                <a href="https://pesat.app" target="_blank" rel="noopener" className="btn btn-secondary">
+                  Kembali ke Pesat Showroom
+                  <ExternalLink width={15} height={15} />
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="footer">
+          <div className="container">
+            <div className="footer-grid">
+              <div>
+                <div className="brand-wordmark" style={{ marginBottom: "10px" }}>
+                  DomainFinder <span className="brand-sub">PESAT.AI</span>
+                </div>
+                <p style={{ fontSize: "13.5px", color: "var(--text-secondary)", maxWidth: "380px", margin: 0 }}>
+                  Sistem intelijen dan pemulihan aset domain bekas berbasis AI dalam ekosistem properti digital Pesat.
+                </p>
+              </div>
+              <div>
+                <h4>Modul Aplikasi</h4>
+                <ul>
+                  <li><Link href="/login">Discovery Engine</Link></li>
+                  <li><Link href="/login">Candidates &amp; AI Audit</Link></li>
+                  <li><Link href="/login">Wayback Restore</Link></li>
+                  <li><Link href="/login">Live Portfolio</Link></li>
+                </ul>
+              </div>
+              <div>
+                <h4>Ekosistem Pesat</h4>
+                <ul>
+                  <li><a href="https://pesat.app" target="_blank" rel="noopener">Pesat Showroom</a></li>
+                  <li><a href="https://pesat.app/smart" target="_blank" rel="noopener">Smart Apps</a></li>
+                  <li><a href="https://pesat.app/audit" target="_blank" rel="noopener">Audit Gallery</a></li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="footer-bottom">
+              <span>© 2026 Pesat — DomainFinder (domainfinder.pesat.ai)</span>
+              <span>Structured Light Architecture · Powered by Pesat Router</span>
+            </div>
+          </div>
+        </footer>
       </div>
     </div>
   );

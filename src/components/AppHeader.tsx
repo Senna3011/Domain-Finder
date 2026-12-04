@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus as PlusIcon, Search, Layers, ArchiveRestore, Globe, Shield, User } from "lucide-react";
+import { Plus as PlusIcon, Search, Layers, ArchiveRestore, Globe, LogOut, User } from "lucide-react";
 import { useUserRole } from "@/hooks/useUserRole";
-import { canPurchase, canChangeWeights, hasRole, UserRole } from "@/lib/auth/rbac";
+import { createClientBrowser } from "@/lib/supabase/browser-client";
+import { UserRole } from "@/lib/auth/rbac";
 
 const MODULES = [
   { key: "", label: "Candidates", icon: Layers },
@@ -13,7 +14,19 @@ const MODULES = [
   { key: "portfolio", label: "Live Portfolio", icon: Globe },
 ];
 
-const AUTH_PATHS = ["/login", "/unauthorized"];
+const AUTH_PATHS = ["/", "/login", "/unauthorized"];
+
+const ROLE_LABELS: Record<UserRole, string> = {
+  PENELITI: "Peneliti",
+  OPERATOR: "Operator",
+  ADMIN: "Admin",
+};
+
+const ROLE_COLORS: Record<UserRole, { bg: string; text: string; border: string }> = {
+  ADMIN: { bg: 'bg-[#3C81F5]/10', text: 'text-[#3C81F5]', border: 'border-[#3C81F5]/20' },
+  OPERATOR: { bg: 'bg-[#D97706]/10', text: 'text-[#D97706]', border: 'border-[#D97706]/20' },
+  PENELITI: { bg: 'bg-[#16A34A]/10', text: 'text-[#16A34A]', border: 'border-[#16A34A]/20' },
+};
 
 export function AppHeader() {
   const pathname = usePathname();
@@ -25,6 +38,14 @@ export function AppHeader() {
   const isPeneliti = role === "PENELITI";
   const isOperator = role === "OPERATOR";
   const isAdmin = role === "ADMIN";
+  const roleColors = role ? ROLE_COLORS[role] : ROLE_COLORS.PENELITI;
+  const roleLabel = role ? ROLE_LABELS[role] : "Peneliti";
+
+  const handleLogout = async () => {
+    const supabase = createClientBrowser();
+    await supabase.auth.signOut();
+    window.location.href = "/login";
+  };
 
   return (
     <>
@@ -65,20 +86,27 @@ export function AppHeader() {
           ))}
         </nav>
 
-        {/* Kanan: Budget + Role Badge + CTA + Admin */}
+        {/* Kanan: Budget + Role Badge + Logout + Admin + CTA */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#e5e7eb] bg-[#f9fafb] text-[11px] font-mono text-[#737373]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
             AI Budget: <span className="text-[#141414]">$0.14 / $1.00</span>
           </div>
 
-          {/* Role Badge */}
-          <span className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-medium uppercase tracking-tighter
-            ${isAdmin ? 'bg-[#3C81F5]/10 text-[#3C81F5] border border-[#3C81F5]/20'
-            : isOperator ? 'bg-[#D97706]/10 text-[#D97706] border border-[#D97706]/20'
-            : 'bg-[#16A34A]/10 text-[#16A34A] border border-[#16A34A]/20'}`}>
-            {role}
+          {/* Role Badge dengan nama lengkap */}
+          <span className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-medium uppercase tracking-tighter ${roleColors.bg} ${roleColors.text} ${roleColors.border}`}>
+            {roleLabel}
           </span>
+
+          {/* Logout Button - Terlihat Jelas */}
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#DC2626]/30 bg-[#FEF2F2] text-[#DC2626] text-[12.5px] font-medium hover:bg-[#FEE2E2] hover:border-[#DC2626] transition-colors"
+            title="Keluar"
+          >
+            <LogOut className="w-3.5 h-3.5" strokeWidth={1.5} />
+            Keluar
+          </button>
 
           {/* Admin link - hanya ADMIN */}
           {isAdmin && (

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useRef } from "react";
 import { UploadCloud, ArrowLeft } from "lucide-react";
 
@@ -9,6 +10,7 @@ export default function ImportPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ success: boolean; message: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -29,6 +31,7 @@ export default function ImportPage() {
           message: `Berhasil mengimpor ${data.imported} domain (${data.duplicates} duplikat dilewati)`,
         });
         setCsv("");
+        setTimeout(() => router.push("/app/candidates"), 1500);
       } else {
         setResult({ success: false, message: data.error ?? "Gagal mengimpor" });
       }
@@ -62,7 +65,7 @@ export default function ImportPage() {
           </p>
         </div>
         <Link
-          href="/"
+          href="/app/candidates"
           className="flex items-center gap-1.5 px-4 py-2 rounded-[8px] border border-[#E5E7EB] text-[12.5px] font-medium text-[#737373] hover:bg-[#f2f2f2] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} />

@@ -21,7 +21,7 @@ export default function Login() {
       if (!res.ok) throw new Error("Login failed");
       const data = await res.json();
       if (data.user) {
-        router.push("/");
+        router.push("/app/candidates");
         router.refresh();
       } else {
         setError(data.message ?? "Login failed");

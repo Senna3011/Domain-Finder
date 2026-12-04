@@ -39,3 +39,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+domain_finder_test_domains.csv
+homepage_pesat_domain_finder.html
