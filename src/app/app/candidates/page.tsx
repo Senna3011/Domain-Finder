@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Link as LinkIcon,
   RefreshCw,
@@ -37,14 +37,6 @@ interface DomainsResponse {
     total: number;
     totalPages: number;
   };
-}
-
-interface Stats {
-  discovered: number;
-  available: number;
-  shortlisted: number;
-  restored: number;
-  hosting: string;
 }
 
 const FILTER_PILLS = [
@@ -91,13 +83,6 @@ export default function CandidatesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [domains, setDomains] = useState<DomainRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState<Stats>({
-    discovered: 0,
-    available: 0,
-    shortlisted: 0,
-    restored: 0,
-    hosting: "$45.00",
-  });
 
   useEffect(() => {
     async function fetchDomains() {
@@ -124,15 +109,13 @@ export default function CandidatesPage() {
     return true;
   });
 
-  useEffect(() => {
-    setStats({
-      discovered: domains.length,
-      available: domains.filter((d) => d.availability_status === "AVAILABLE").length,
-      shortlisted: domains.filter((d) => d.pipeline_stage === "SHORTLISTED").length,
-      restored: domains.filter((d) => d.pipeline_stage === "PURCHASED").length,
-      hosting: "$45.00",
-    });
-  }, [domains]);
+  const stats = useMemo(() => ({
+    discovered: domains.length,
+    available: domains.filter((d) => d.availability_status === "AVAILABLE").length,
+    shortlisted: domains.filter((d) => d.pipeline_stage === "SHORTLISTED").length,
+    restored: domains.filter((d) => d.pipeline_stage === "PURCHASED").length,
+    hosting: "$45.00",
+  }), [domains]);
 
   return (
     <div className="space-y-6">

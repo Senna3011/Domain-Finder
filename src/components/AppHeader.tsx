@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus as PlusIcon, Search, Layers, ArchiveRestore, Globe, LogOut, User } from "lucide-react";
+import { Plus as PlusIcon, Search, Layers, ArchiveRestore, Globe, LogOut } from "lucide-react";
 import { useUserRole } from "@/hooks/useUserRole";
 import { createClientBrowser } from "@/lib/supabase/browser-client";
-import { UserRole } from "@/lib/auth/rbac";
+import { useRouter } from "next/navigation";
 
 const MODULES = [
   { key: "", label: "Candidates", icon: Layers },
@@ -16,13 +16,13 @@ const MODULES = [
 
 const AUTH_PATHS = ["/", "/login", "/unauthorized"];
 
-const ROLE_LABELS: Record<UserRole, string> = {
+const ROLE_LABELS: Record<string, string> = {
   PENELITI: "Peneliti",
   OPERATOR: "Operator",
   ADMIN: "Admin",
 };
 
-const ROLE_COLORS: Record<UserRole, { bg: string; text: string; border: string }> = {
+const ROLE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
   ADMIN: { bg: 'bg-[#3C81F5]/10', text: 'text-[#3C81F5]', border: 'border-[#3C81F5]/20' },
   OPERATOR: { bg: 'bg-[#D97706]/10', text: 'text-[#D97706]', border: 'border-[#D97706]/20' },
   PENELITI: { bg: 'bg-[#16A34A]/10', text: 'text-[#16A34A]', border: 'border-[#16A34A]/20' },
@@ -31,12 +31,11 @@ const ROLE_COLORS: Record<UserRole, { bg: string; text: string; border: string }
 export function AppHeader() {
   const pathname = usePathname();
   const { role, loading } = useUserRole();
+  const router = useRouter();
   const isAuthPage = AUTH_PATHS.some((p) => pathname.startsWith(p));
 
   if (isAuthPage || loading) return null;
 
-  const isPeneliti = role === "PENELITI";
-  const isOperator = role === "OPERATOR";
   const isAdmin = role === "ADMIN";
   const roleColors = role ? ROLE_COLORS[role] : ROLE_COLORS.PENELITI;
   const roleLabel = role ? ROLE_LABELS[role] : "Peneliti";
@@ -44,7 +43,7 @@ export function AppHeader() {
   const handleLogout = async () => {
     const supabase = createClientBrowser();
     await supabase.auth.signOut();
-    window.location.href = "/login";
+    router.push("/login");
   };
 
   return (

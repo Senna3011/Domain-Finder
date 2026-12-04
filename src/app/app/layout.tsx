@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, UploadCloud, ArchiveRestore, BarChart2, LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 const NAV_ITEMS = [
   { href: "/app/candidates", label: "Kandidat", icon: LayoutDashboard },
@@ -17,6 +18,13 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await fetch("/api/v1/auth/logout", { method: "POST" });
+    router.push("/");
+    router.refresh();
+  };
 
   return (
     <div className="min-h-screen bg-[#F4F4F4]">
@@ -59,16 +67,16 @@ export default function AppLayout({
             })}
           </nav>
 
-          {/* User Actions */}
-          <div className="flex items-center gap-2">
-            <Link
-              href="/api/v1/auth/logout"
-              className="flex items-center gap-2 px-3 py-1.5 rounded-[8px] border border-[#E5E7EB] text-[12px] font-medium text-[#737373] hover:bg-[#F4F4F4] hover:text-[#141414] transition-colors"
-            >
-              <LogOut width={14} height={14} strokeWidth={2} />
-              <span className="hidden sm:block">Keluar</span>
-            </Link>
-          </div>
+            {/* User Actions */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-[8px] border border-[#E5E7EB] text-[12px] font-medium text-[#737373] hover:bg-[#F4F4F4] hover:text-[#141414] transition-colors"
+              >
+                <LogOut width={14} height={14} strokeWidth={2} />
+                <span className="hidden sm:block">Keluar</span>
+              </button>
+            </div>
         </div>
       </header>
 

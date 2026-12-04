@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useRef } from "react";
-import { UploadCloud, ArrowLeft } from "lucide-react";
+import { UploadCloud } from "lucide-react";
 
 export default function DiscoveryPage() {
   const [csv, setCsv] = useState("");

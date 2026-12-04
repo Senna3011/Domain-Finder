@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Globe, CloudUpload, Download, CheckCircle2, AlertCircle, Loader2, ExternalLink } from "lucide-react";
+import { formatDate } from "@/lib/utils/date";
 
 interface Deployment {
   id: string;
@@ -21,7 +22,6 @@ interface DeploymentsResponse {
 export default function PortfolioPage() {
   const [deployments, setDeployments] = useState<Deployment[]>([]);
   const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState({ live: 0, pending: 0, failed: 0, total: 0 });
 
   useEffect(() => {
     async function fetchDeployments() {
@@ -41,14 +41,12 @@ export default function PortfolioPage() {
     fetchDeployments();
   }, []);
 
-  useEffect(() => {
-    setStats({
-      live: deployments.filter((d) => d.status === "LIVE").length,
-      pending: deployments.filter((d) => d.status === "PENDING" || d.status === "DEPLOYING").length,
-      failed: deployments.filter((d) => d.status === "FAILED").length,
-      total: deployments.length,
-    });
-  }, [deployments]);
+  const stats = useMemo(() => ({
+    live: deployments.filter((d) => d.status === "LIVE").length,
+    pending: deployments.filter((d) => d.status === "PENDING" || d.status === "DEPLOYING").length,
+    failed: deployments.filter((d) => d.status === "FAILED").length,
+    total: deployments.length,
+  }), [deployments]);
 
   const getStatusConfig = (status: Deployment["status"]) => {
     switch (status) {
@@ -206,13 +204,7 @@ export default function PortfolioPage() {
                         )}
                       </td>
                       <td className="px-4 py-3 text-[12px] font-mono text-[#737373]">
-                        {new Date(deployment.created_at).toLocaleDateString("id-ID", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {formatDate(deployment.created_at)}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-2">

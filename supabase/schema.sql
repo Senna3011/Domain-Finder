@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS domains (
   availability_status VARCHAR(20) DEFAULT 'UNKNOWN', -- UNKNOWN|AVAILABLE|PURCHASED|FLAGGED
   purchase_price_usd NUMERIC(10,2),
   source_type VARCHAR(20) DEFAULT 'csv', -- csv|manual|scraper
+  domain_age_years INTEGER,
+  referring_domains INTEGER DEFAULT 0,
+  snapshots_count INTEGER DEFAULT 0,
+  ai_topic VARCHAR(100),
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -47,6 +51,7 @@ CREATE TABLE IF NOT EXISTS ai_assessments (
   snapshot_id UUID REFERENCES snapshots(id),
   clean_score INTEGER DEFAULT 0,
   risk_flags TEXT[] DEFAULT '{}',
+  topic VARCHAR(100),
   summary TEXT,
   is_deep_analysis BOOLEAN DEFAULT FALSE,
   tokens_used INTEGER DEFAULT 0,

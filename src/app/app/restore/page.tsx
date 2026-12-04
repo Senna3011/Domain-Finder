@@ -45,7 +45,6 @@ export default function RestorePage() {
   const [domains, setDomains] = useState<DomainRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedDomain, setSelectedDomain] = useState<string>("");
 
   useEffect(() => {
     async function fetchDomains() {
