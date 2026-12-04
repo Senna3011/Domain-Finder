@@ -37,13 +37,13 @@ export function useUserRole() {
           .from("profiles")
           .select("role")
           .eq("id", session.user.id)
-          .single<Profile>();
+          .maybeSingle<Profile>();
 
         console.log('[useUserRole] Profile fetch result:', { profile, error });
 
         if (!mounted) return;
 
-        if (error) {
+        if (error && error.code !== 'PGRST116') {
           console.error('[useUserRole] Profile fetch error:', error);
           setRole("PENELITI");
         } else {
