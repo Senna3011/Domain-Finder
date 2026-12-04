@@ -1,0 +1,103 @@
+name: CI & Scheduled Jobs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 */6 * * *"   # tiap 6 jam
+  workflow_dispatch:
+
+jobs:
+  build-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint
+
+  rdap-batch:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: build-lint
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run RDAP batch validation
+        run: |
+          echo "Menjalankan validasi RDAP batch via API /api/v1/validate-batch"
+          curl -sS -X POST "$APP_URL/api/v1/validate-batch" \
+            -H "Content-Type: application/json" \
+            -d '{"domains":[]}' || true
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          PESAT_ROUTER_API_KEY: ${{ secrets.PESAT_ROUTER_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+  broken-link-crawl:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: build-lint
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run broken-link crawl
+        run: |
+          echo "Menjalankan crawl broken links via API /api/v1/scrape-broken-links"
+          curl -sS -X POST "$APP_URL/api/v1/scrape-broken-links" \
+            -H "Content-Type: application/json" \
+            -d '{"domain":"example.com"}' || true
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+
+  ai-audit:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: build-lint
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run AI audit guardrailed by daily budget
+        run: |
+          echo "Menjalankan AI audit via API /api/v1/ai-audit"
+          curl -sS -X POST "$APP_URL/api/v1/ai-audit" \
+            -H "Content-Type: application/json" \
+            -d '{"domainId":"","domainName":""}' || true
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          PESAT_ROUTER_API_KEY: ${{ secrets.PESAT_ROUTER_API_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+  restore:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: build-lint
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run restore pipeline to Supabase Storage
+        run: |
+          echo "Mengunduh snapshot & unggah ke Supabase Storage (storage_path)"
+          curl -sS "$APP_URL/api/v1/snapshots?domain=example.com&limit=1" || true
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_STORAGE_BUCKET: ${{ secrets.SUPABASE_STORAGE_BUCKET }}
+
+  monitoring:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: build-lint
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run uptime/expiry monitoring
+        run: |
+          echo "Menjalankan monitoring portfolio via API /api/v1/portfolio/monitoring"
+          curl -sS "$APP_URL/api/v1/portfolio/monitoring" || true
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

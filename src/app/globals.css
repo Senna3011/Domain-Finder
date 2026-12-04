@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Design Tokens — Pesat Domain Finder
+   Sumber: docs/ui_spec_md.md (§2) & docs/design_system_ui_guidelines.md (§2)
+   Font dimuat via next/font/google di layout.tsx (Figtree, Inter,
+   Poppins, Geist Mono) dan di ekspos sebagai CSS variable.
+   ============================================================ */
+
+/* Fonts */
+
+:root {
+  /* ---------- Font Families ---------- */
+  --font-sans: var(--font-figtree), -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-body: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-poppins), -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* ---------- Type Scale ---------- */
+  --fs-display: 32px;
+  --fs-title: 20px;
+  --fs-heading: 16.5px;
+  --fs-body: 15px;
+  --fs-ui: 14px;
+  --fs-meta: 13px;
+  --fs-item: 13px;
+  --fs-caption: 12px;
+  --fs-tab: 12.5px;
+  --fs-wordmark: 17px;
+  --fs-sup: 10.5px;
+
+  /* ---------- Variable Font Weights ---------- */
+  --fw-light: 388;
+  --fw-regular: 470;
+  --fw-medium: 500;
+  --fw-semibold: 511;
+  --fw-bold: 577;
+  --fw-black: 783;
+
+  /* ---------- Optical Tracking ---------- */
+  --tr-display: -0.042em;
+  --tr-title: -0.035em;
+  --tr-heading: -0.020em;
+  --tr-body: -0.020em;
+  --tr-ui: -0.008em;
+  --tr-tab: -0.025em;
+
+  /* ---------- Surfaces ---------- */
+  --c-surface-page: #ffffff;
+  --c-surface-nav: #000000;
+  --c-surface-card: #f2f2f2;
+  --c-surface-panel: #ffffff;
+  --c-bg-canvas: #f4f4f4;
+  --c-surface-muted: #e5e7eb;
+  --c-surface-subtle: #f9fafb;
+
+  /* ---------- Ink / Typography ---------- */
+  --c-ink: #000000;
+  --c-ink-soft: #2e2e2e;
+  --c-text-primary: #141414;
+  --c-text-tertiary: #242424;
+  --c-text-secondary: #737373;
+  --c-muted: #737373;
+  --c-subtle: #b8b8b8;
+  --c-on-dark: #ffffff;
+  --c-on-light: #000000;
+
+  /* ---------- Borders ---------- */
+  --c-border-hairline: #767676;
+  --c-border-card: #e5e7eb;
+  --c-border-row: #ededed;
+
+  /* ---------- Status Colors (Rationed) ---------- */
+  --c-accent: #38c6ec;
+  --c-status-green: #2a9a30;
+  --c-status-green-bg: #eaf7ec;
+  --c-status-amber: #f6a825;
+  --c-status-amber-bg: #fef6e6;
+  --c-status-red: #d93025;
+  --c-status-red-bg: #fdecec;
+
+  /* ---------- Radii ---------- */
+  --r-tag: 4px;
+  --r-control: 8px;
+  --r-card: 12px;
+  --r-pill: 100px;
+
+  /* ---------- Shadows ---------- */
+  --shadow-card: rgba(36, 36, 36, 0.08) 0px 1px 4px -2px, rgba(36, 36, 36, 0.04) 0px 4px 8px 0px;
+  --shadow-popover: rgba(19, 19, 22, 0.14) 0px 8px 24px -4px, rgba(34, 42, 53, 0.08) 0px 0px 0px 1px;
+
+  /* ---------- Motion ---------- */
+  --ease-reveal: cubic-bezier(.22, 1, .36, 1);
+  --ease-settle: cubic-bezier(.16, 1, .30, 1);
+}
+
+/* ---------- Base ---------- */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--c-bg-canvas);
+  color: var(--c-text-primary);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv01", "cv02", "cv03";
+  min-height: 100dvh;
+  overflow-y: auto;
+  margin: 0;
+}
+
+/* ---------- Tailwind layer ---------- */
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+
+  --color-surface-page: var(--c-surface-page);
+  --color-surface-nav: var(--c-surface-nav);
+  --color-surface-card: var(--c-surface-card);
+  --color-surface-panel: var(--c-surface-panel);
+  --color-bg-canvas: var(--c-bg-canvas);
+  --color-surface-muted: var(--c-surface-muted);
+  --color-surface-subtle: var(--c-surface-subtle);
+
+  --color-ink: var(--c-ink);
+  --color-ink-soft: var(--c-ink-soft);
+  --color-text-primary: var(--c-text-primary);
+  --color-text-tertiary: var(--c-text-tertiary);
+  --color-text-secondary: var(--c-text-secondary);
+  --color-muted: var(--c-muted);
+  --color-subtle: var(--c-subtle);
+  --color-on-dark: var(--c-on-dark);
+  --color-on-light: var(--c-on-light);
+
+  --color-border-hairline: var(--c-border-hairline);
+  --color-border-card: var(--c-border-card);
+  --color-border-row: var(--c-border-row);
+
+  --color-accent: var(--c-accent);
+  --color-status-green: var(--c-status-green);
+  --color-status-green-bg: var(--c-status-green-bg);
+  --color-status-amber: var(--c-status-amber);
+  --color-status-amber-bg: var(--c-status-amber-bg);
+  --color-status-red: var(--c-status-red);
+  --color-status-red-bg: var(--c-status-red-bg);
+
+  --radius-tag: var(--r-tag);
+  --radius-control: var(--r-control);
+  --radius-card: var(--r-card);
+  --radius-pill: var(--r-pill);
+
+  --ease-reveal: var(--ease-reveal);
+  --ease-settle: var(--ease-settle);
+}
+
+/* ---------- Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
